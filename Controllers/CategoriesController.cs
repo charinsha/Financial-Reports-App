@@ -31,7 +31,10 @@ namespace FinancialReportsApp.Controllers
         public async Task<ActionResult<CategoryDto>> GetCategory(int id)
         {
             var category = await _context.Categories.FindAsync(id);
-            if (category == null) return NotFound();
+            if (category == null)
+            {
+                return NotFound();
+            }
             return Ok(_mapper.Map<CategoryDto>(category));
         }
 
@@ -48,7 +51,10 @@ namespace FinancialReportsApp.Controllers
         public async Task<IActionResult> UpdateCategory(int id, UpdateCategoryDto dto)
         {
             var category = await _context.Categories.FindAsync(id);
-            if (category == null) return NotFound();
+            if (category == null)
+            { 
+                return NotFound();
+            }
 
             _mapper.Map(dto, category);
             await _context.SaveChangesAsync();
@@ -58,8 +64,11 @@ namespace FinancialReportsApp.Controllers
         [HttpDelete("{id}")]
         public async Task<IActionResult> DeleteCategory(int id)
         {
-            var category = await _context.Categories.FindAsync(id);
-            if (category == null) return NotFound();
+            var category = await _context.Categories.Include(c => c.ExpenseItems).FirstOrDefaultAsync(c => c.Id == id);
+            if (category == null)
+            {
+                return NotFound();
+            }
 
             _context.Categories.Remove(category);
             await _context.SaveChangesAsync();

@@ -20,7 +20,6 @@ namespace FinancialReportsApp.Controllers
             _mapper = mapper;
         }
 
-        // GET: api/ExpenseItems
         [HttpGet]
         public async Task<ActionResult<IEnumerable<ExpenseItemDto>>> GetExpenseItems()
         {
@@ -31,7 +30,6 @@ namespace FinancialReportsApp.Controllers
             return Ok(_mapper.Map<IEnumerable<ExpenseItemDto>>(items));
         }
 
-        // GET: api/ExpenseItems/5
         [HttpGet("{id}")]
         public async Task<ActionResult<ExpenseItemDto>> GetExpenseItem(int id)
         {
@@ -45,7 +43,6 @@ namespace FinancialReportsApp.Controllers
             return Ok(_mapper.Map<ExpenseItemDto>(item));
         }
 
-        // GET: api/ExpenseItems/active
         [HttpGet("active")]
         public async Task<ActionResult<IEnumerable<ExpenseItemDto>>> GetActiveExpenseItems()
         {
@@ -57,7 +54,6 @@ namespace FinancialReportsApp.Controllers
             return Ok(_mapper.Map<IEnumerable<ExpenseItemDto>>(items));
         }
 
-        // POST: api/ExpenseItems
         [HttpPost]
         public async Task<ActionResult<ExpenseItemDto>> CreateExpenseItem(CreateExpenseItemDto dto)
         {
@@ -76,7 +72,6 @@ namespace FinancialReportsApp.Controllers
             return CreatedAtAction(nameof(GetExpenseItem), new { id = item.Id }, _mapper.Map<ExpenseItemDto>(item));
         }
 
-        // PUT: api/ExpenseItems/5
         [HttpPut("{id}")]
         public async Task<IActionResult> UpdateExpenseItem(int id, UpdateExpenseItemDto dto)
         {
@@ -95,7 +90,6 @@ namespace FinancialReportsApp.Controllers
             return NoContent();
         }
 
-        // DELETE: api/ExpenseItems/5
         [HttpDelete("{id}")]
         public async Task<IActionResult> DeleteExpenseItem(int id)
         {

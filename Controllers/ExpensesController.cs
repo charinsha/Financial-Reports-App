@@ -20,26 +20,37 @@ namespace FinancialReportsApp.Controllers
             _mapper = mapper;
         }
 
-        // GET: api/Expenses
         [HttpGet]
         public async Task<ActionResult<IEnumerable<ExpenseDto>>> GetExpenses(
-            [FromQuery] DateTime? date,
-            [FromQuery] DateTime? month)
+        [FromQuery] DateTime? date,
+        [FromQuery] int? month,
+        [FromQuery] int? year,
+        [FromQuery] bool? categoryIsActive)
         {
             var query = _context.Expenses
                 .Include(t => t.ExpenseItem)
                 .ThenInclude(ei => ei.Category)
                 .AsQueryable();
 
+            // Фильтр по активности категории
+            if (categoryIsActive.HasValue) 
+            {
+                query = query.Where(t => t.ExpenseItem.Category.IsActive == categoryIsActive.Value);
+            }
             if (date.HasValue)
             {
+                // Фильтр за конкретный день
                 query = query.Where(t => t.Date.Date == date.Value.Date);
             }
-            else if (month.HasValue)
+            else if (month.HasValue && year.HasValue)
             {
-                var startOfMonth = new DateTime(month.Value.Year, month.Value.Month, 1);
-                var endOfMonth = startOfMonth.AddMonths(1).AddDays(-1);
-                query = query.Where(t => t.Date.Date >= startOfMonth && t.Date.Date <= endOfMonth);
+                // Фильтр за месяц
+                query = query.Where(t => t.Date.Month == month.Value && t.Date.Year == year.Value);
+            }
+            else if (year.HasValue)
+            {
+                // Фильтр за год
+                query = query.Where(t => t.Date.Year == year.Value);
             }
 
             var expenses = await query.OrderByDescending(t => t.Date).ToListAsync();
@@ -47,7 +58,7 @@ namespace FinancialReportsApp.Controllers
             return Ok(dtos);
         }
 
-        [HttpGet("daily-summary/{date}")]
+        [HttpGet("Daily-Summary/{date}")]
         public async Task<ActionResult<DailySummaryDto>> GetDailySummary(DateTime date)
         {
             var total = await _context.Expenses
